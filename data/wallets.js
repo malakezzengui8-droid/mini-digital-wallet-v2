@@ -1,6 +1,6 @@
 
-// liste wallets f mémoire
+// قائمة ديال les wallets - كتبقى f mémoire
 const wallets = [];
 
-// export bach walletController ystazmo
+// export باش walletController يقدر يستعملها
 module.exports = wallets;

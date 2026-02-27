@@ -1,17 +1,24 @@
 {
-  "name": "brief4",
+  "name": "brief4-version2",
   "version": "1.0.0",
   "description": "",
+  "homepage": "https://github.com/malakezzengui8-droid/mini-digital-wallet-v2#readme",
+  "bugs": {
+    "url": "https://github.com/malakezzengui8-droid/mini-digital-wallet-v2/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/malakezzengui8-droid/mini-digital-wallet-v2.git"
+  },
   "license": "ISC",
-  "author": "malak",
+  "author": "",
   "type": "commonjs",
-  "main": "server.js",
+  "main": "app.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "nodemon server.js"
   },
   "dependencies": {
-    "dotenv": "^17.3.1",
     "express": "^5.2.1",
     "nodemon": "^3.1.14"
   }

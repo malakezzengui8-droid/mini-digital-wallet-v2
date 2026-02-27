@@ -1,142 +1,98 @@
-// jib liste users mn data/users.js
-// require = bach nimportiwi fichier akhor
-const users = require('../data/users');
+// جيب liste ديال users من data
+const users = require("../data/users");
 
 // ============================================
-// HELPERS - fonctions li katsta3mlhom bzaf
-// ============================================
-
-// Helper: rje3 réponse JSON l client (Postman)
-// res = réponse, statusCode = 200/201/404..., data = l ma3louma li ghadiترجع
-const sendJSON = (res, statusCode, data) => {
-  // writeHead = dir header dial réponse (naw3 + status)
-
-  res.writeHead(statusCode, { 'Content-Type': 'application/json' });
-  console
-  // end = sifet réponse u sali
-  // JSON.stringify = convert objet JS => string JSON
-  res.end(JSON.stringify(data));
-};
-
-// Helper: qra body dial requête (POST/PUT)
-// liyash: les données dial POST ma jiwnash f url, jiw f body
-// return Promise liyash qrayto asynchrone (morajat shwiya)
-const getBody = (req) => {
-  return new Promise((resolve, reject) => {
-    let body = ''; // string khawya f bidaya
-
-    // 'data' event: kayji kul marra ji7za (chunk) dial données
-    req.on('data', (chunk) => {
-      body += chunk.toString(); // zid kul ji7za f body
-    });
-
-    // 'end' event: kamlen les données, daba parse
-    req.on('end', () => {
-      try {
-        // JSON.parse = convert string JSON => objet JS
-        resolve(body ? JSON.parse(body) : {});
-      } catch (e) {
-        reject(new Error('JSON invalide')); // ila body machi JSON sahi7
-      }
-    });
-  });
-};
-
-// ============================================
-// GET /users - rje3 tous les users
+// GET /users - رجع tous les users
 // ============================================
 const getAllUsers = (req, res) => {
-  // ghir rje3 l liste kamlة - status 200 = OK
-  sendJSON(res, 200, users);
+  // status 200 = OK - رجع liste kamlة
+  res.status(200).json(users);
 };
 
 // ============================================
-// GET /users/:id - rje3 user wa7ed b id dyalo
+// GET /users/:id - رجع user واحد
 // ============================================
-const getUserById = (req, res, id) => {
-  // find = search f liste - rje3 l user wla undefined
-  const user = users.find((u) => u.id === id);
+const getUserById = (req, res) => {
+  // req.params.id = l id لي جا f url (/users/123)
+  const user = users.find((u) => u.id === req.params.id);
 
   // ila ma lgi9ach - 404 = Not Found
-  if (!user) return sendJSON(res, 404, { error: 'Utilisateur non trouvé' });
+  if (!user) {
+    return res.status(404).json({ error: "Utilisateur non trouvé" });
+  }
 
-  // lgi9 - rje3 user - status 200 = OK
-  sendJSON(res, 200, user);
+  // lgi9 - رجع user - 200 = OK
+  res.status(200).json(user);
 };
 
 // ============================================
-// POST /users - créer user jdid
+// POST /users - créer user جديد
 // ============================================
-const createUser = async (req, res) => {
-  try {
-    const body = await getBody(req); // qra body dial requête
+const createUser = (req, res) => {
+  // req.body = les données لي جاو f body ديال request
+  const { name, email, phone } = req.body;
 
-    // validation: name khasso ykon mawjoud
-    if (!body.name || body.name.trim() === '') {
-      // 400 = Bad Request - l client 3ta données ghaltin
-      return sendJSON(res, 400, { error: 'Le champ name est obligatoire' });
-    }
+  // validation - كل champ خاصو يكون موجود
+  // if (!name || !email || !phone) {
+  //   // 400 = Bad Request - les données ناقصين
+  //   return res.status(400).json({ error: "name, email, phone obligatoires" });
+  // }
 
-    // créer user jdid b id unique
-    const newUser = {
-      id: Date.now().toString(), // Date.now() = nombre dial milliseconds - dima unique
-      name: body.name.trim(),    // trim() = 7yet les espaces
-    };
+  // créer user جديد object not array
+  const newUser = {
+    id: Date.now().toString(), // id unique - كيتولد أوتوماتيك
+    name,
+    email,
+    phone,
+  };
 
-    users.push(newUser); // zid f liste (data/users.js)
-    // 201 = Created - ma3nah créé b njah
-    sendJSON(res, 201, newUser);
-  } catch (e) {
-    sendJSON(res, 400, { error: e.message });
-  }
+  users.push(newUser); // زيد f liste
+  // 201 = Created - تمشي مزيان
+  res.status(201).json(newUser);
 };
 
 // ============================================
-// PUT /users/:id - modifier user existant
+// PUT /users/:id - modifier user
 // ============================================
-const updateUser = async (req, res, id) => {
-  try {
-    const body = await getBody(req);
+const updateUser = (req, res) => {
+  const { name, email, phone } = req.body;
 
-    // findIndex = search u rje3 l index (position) f liste
-    // ila ma lgi9ach rje3 -1
-    const userIndex = users.findIndex((u) => u.id === id);
-    if (userIndex === -1) return sendJSON(res, 404, { error: 'Utilisateur non trouvé' });
+  // search user b id - رجع index ديالو f liste
+  const userIndex = users.find((u) => u.id === req.params.id);
 
-    if (!body.name || body.name.trim() === '') {
-      return sendJSON(res, 400, { error: 'Le champ name est obligatoire' });
-    }
-
-    // bdl isem ghir - ma nbdloch l id
-    users[userIndex].name = body.name.trim();
-    sendJSON(res, 200, users[userIndex]); // rje3 user men b3d tbdil
-  } catch (e) {
-    sendJSON(res, 400, { error: e.message });
+  // ila ma lgi9ach - 404
+  if (!userIndex) {
+    return res.status(404).json({ error: "Utilisateur non trouvé" });
   }
+  console.log(userIndex);
+
+  // بدل les données - ... = spread operator (حافظ 3la باقي les données)
+  if (name !== undefined) userIndex.name = name;
+  if (phone !== undefined) userIndex.phone = phone;
+  if (email !== undefined) userIndex.email = email;
+  res.status(200).json(userIndex);
 };
 
 // ============================================
 // DELETE /users/:id - sup user
 // ============================================
-const deleteUser = (req, res, id) => {
-  const userIndex = users.findIndex((u) => u.id === id);
-  if (userIndex === -1) return sendJSON(res, 404, { error: 'Utilisateur non trouvé' });
+const deleteUser = (req, res) => {
+  const userIndex = users.findIndex((u) => u.id === req.params.id);
 
-  // splice = 7yed element mn liste
-  // (userIndex, 1) = ibda mn had position u 7yed 1 element
+  if (userIndex === -1) {
+    return res.status(404).json({ error: "Utilisateur non trouvé" });
+  }
+
+  // splice = حيد element من liste
   users.splice(userIndex, 1);
-  sendJSON(res, 200, { message: 'Utilisateur supprimé' });
+  res.status(200).json({ message: "Utilisateur supprimé" });
 };
 
-// ============================================
-// export - bach les autres fichiers ystazmo
-// ============================================
+// export باش routes تقدر تستعملهم
 module.exports = {
   getAllUsers,
   getUserById,
   createUser,
   updateUser,
   deleteUser,
-  sendJSON, // export bach walletController u transactionController ystazmoha
-  getBody,  // export bach les autres controllers ystazmoha
 };

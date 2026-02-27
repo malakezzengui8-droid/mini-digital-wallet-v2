@@ -1,5 +1,5 @@
-// liste transactions f mémoire (historique deposit/withdraw)
-const transaction = [];
+// قائمة ديال les transactions - كتحفظ historique ديال deposit/withdraw
+const transactions = [];
 
-// export bach transactionController ystazmo
-module.exports = transaction;
+// export باش transactionController يقدر يستعملها
+module.exports = transactions;
